@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Job Picks — Sebastian</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #f6f7f9; color: #1c2024;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+  h1 { font-size: 22px; margin: 0; font-weight: 700; }
+  .sub { color: #6b7280; font-size: 13px; margin: 2px 0 22px; }
+  .date-pill { font-size: 12px; font-weight: 600; color: #0b6b4f; background: #dcfce7; padding: 4px 10px; border-radius: 999px; }
+  .card {
+    background: #fff; border: 1px solid #e6e8eb; border-radius: 14px;
+    padding: 18px 20px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .card-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+  .role { font-size: 16px; font-weight: 700; margin: 0 0 2px; }
+  .company { color: #374151; font-weight: 600; font-size: 14px; }
+  .meta { color: #6b7280; font-size: 12.5px; margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+  .fit { margin: 12px 0 0; font-size: 13.5px; color: #23262a; background: #f9fafb; border-left: 3px solid #2563eb; padding: 8px 12px; border-radius: 0 8px 8px 0; }
+  .section-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #6b7280; margin: 14px 0 4px; }
+  .desc { font-size: 13px; color: #374151; margin: 0; }
+  .reqs { margin: 4px 0 0; padding-left: 18px; font-size: 13px; color: #374151; }
+  .reqs li { margin: 2px 0; }
+  .tags { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: 11px; color: #3730a3; background: #eef2ff; padding: 3px 9px; border-radius: 999px; }
+  .actions { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .btn { font-size: 12.5px; font-weight: 600; text-decoration: none; padding: 7px 13px; border-radius: 8px; border: 1px solid transparent; cursor: pointer; }
+  .btn-primary { background: #2563eb; color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .copybtn { background: #fff; color: #374151; border: 1px solid #d1d5db; }
+  .lang { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: #fef3c7; color: #92400e; }
+  .empty { text-align: center; padding: 48px 20px; color: #6b7280; }
+  .empty h2 { color: #374151; font-size: 17px; }
+  .urlline { margin-top: 8px; font-size: 12px; }
+  .urlline a { color: #2563eb; word-break: break-all; }
+  .folder { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; color: #6b7280; word-break: break-all; margin-top: 10px; }
+  footer { margin-top: 26px; font-size: 12px; color: #9ca3af; text-align: center; }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #111827; color: #fff; font-size: 12.5px; padding: 8px 14px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90%; text-align: center; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎯 Daily Job Picks</h1>
+    <span class="date-pill" id="datePill">No batch yet</span>
+  </header>
+  <p class="sub">Five roles matched to your profile each night at 3 AM. Open a card's folder to review the tailored CV &amp; cover letter, then decide whether to apply.</p>
+  <div id="cards"></div>
+  <footer>Refreshed automatically each morning by your scheduled job-hunt task. Files live in <span style="font-family:ui-monospace,monospace">Career_Path/Applications/&lt;date&gt;/</span>.</footer>
+</div>
+<div class="toast" id="toast">Link copied</div>
+
+<script>
+// The 3 AM scheduled task overwrites this BATCH object each run.
+const BATCH = {
+  "date": null,
+  "jobs": []
+};
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+function openUrl(url) {
+  // Sandboxed artifacts often block target=_blank; try several ways, then copy as fallback.
+  try { const w = window.open(url, '_blank', 'noopener'); if (w) return; } catch (e) {}
+  try {
+    const a = document.createElement('a');
+    a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    return;
+  } catch (e) {}
+  copyUrl(url, true);
+}
+function copyUrl(url, viaOpen) {
+  try {
+    navigator.clipboard.writeText(url);
+    toast(viaOpen ? 'Could not open in-app — link copied, paste it in your browser' : 'Link copied to clipboard');
+  } catch (e) {
+    toast('Copy this URL: ' + url);
+  }
+}
+
+function render() {
+  const pill = document.getElementById('datePill');
+  const cards = document.getElementById('cards');
+  if (!BATCH.jobs || BATCH.jobs.length === 0) {
+    pill.textContent = 'First run pending';
+    cards.innerHTML = `
+      <div class="empty">
+        <h2>Your first batch will appear here after 3 AM.</h2>
+        <p>Each morning this page refreshes with 5 fresh roles, each with a tailored CV and cover letter ready in its own folder.</p>
+      </div>`;
+    return;
+  }
+  pill.textContent = BATCH.date || 'Latest';
+  cards.innerHTML = BATCH.jobs.map((j, i) => `
+    <div class="card">
+      <div class="card-top">
+        <div>
+          <p class="role">${i+1}. ${j.role || 'Role'}</p>
+          <span class="company">${j.company || ''}</span>
+        </div>
+        <span class="lang">${(j.language || 'EN').toUpperCase()}</span>
+      </div>
+      <div class="meta">
+        ${j.location ? `<span>📍 ${j.location}</span>` : ''}
+        ${j.salary ? `<span>💰 ${j.salary}</span>` : ''}
+        ${j.deadline ? `<span>⏳ ${j.deadline}</span>` : ''}
+      </div>
+      ${j.fit ? `<p class="fit">${j.fit}</p>` : ''}
+      ${j.description ? `<div class="section-label">Job description</div><p class="desc">${j.description}</p>` : ''}
+      ${j.requirements && j.requirements.length ? `<div class="section-label">Requirements</div><ul class="reqs">${j.requirements.map(r => `<li>${r}</li>`).join('')}</ul>` : ''}
+      ${j.tags && j.tags.length ? `<div class="tags" style="margin-top:12px">${j.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>` : ''}
+      ${j.url ? `
+      <div class="actions">
+        <button class="btn btn-primary" onclick="openUrl('${j.url}')">View posting ↗</button>
+        <button class="btn copybtn" onclick="copyUrl('${j.url}')">Copy link</button>
+      </div>
+      <div class="urlline">🔗 <a href="${j.url}" target="_blank" rel="noopener">${j.url}</a></div>` : ''}
+      ${j.folder ? `<div class="folder">📂 ${j.folder}</div>` : ''}
+    </div>`).join('');
+}
+render();
+</script>
+</body>
+</html>

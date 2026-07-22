@@ -42,16 +42,26 @@ En griego hay dos palabras para el tiempo: *Chronos* (Χρόνος), el tiempo q
 
 ---
 
+## Qué hay en este repo
+
+| Archivo | Para qué sirve |
+|---|---|
+| `PROFILE.example.md` | Plantilla de tu perfil. Cópiala como `PROFILE.md`, rellénala y **déjala solo en tu computadora** (no la subas: tiene tus datos personales). |
+| `nightly-job-hunt.md` | El "motor": el prompt que corre cada noche a las 3 AM. |
+| `dashboard_template.html` | La plantilla del dashboard en vivo con tus 5 vacantes del día. |
+
 ## Cómo empezar
 
 1. Ten una suscripción activa de Claude y la app de **Claude (Cowork)** instalada.
 2. Conecta la carpeta donde vivirán tus postulaciones.
-3. Guarda tu perfil en `PROFILE.md` (roles objetivo, ubicaciones, idioma de los documentos).
-4. Deja programada la tarea nocturna de las 3 AM.
+3. Copia `PROFILE.example.md` como `PROFILE.md` y rellénalo (roles objetivo, ubicaciones, mezcla de ubicación, idioma de los documentos).
+4. Programa el prompt de `nightly-job-hunt.md` como tarea nocturna a las 3 AM.
 
 A la mañana siguiente tendrás tu primer lote de 5 vacantes con CV y carta listos para revisar.
 
 > Consejo: deja la app abierta de noche para que corra a las 3 AM, o simplemente ábrela en la mañana y la ejecución pendiente se pone al día.
+>
+> 🔒 **Privacidad:** tu `PROFILE.md` real, tus CV y tus cartas nunca deben subirse a un repo público. Este repositorio solo incluye plantillas.
 
 ---
 
